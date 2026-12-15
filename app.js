@@ -163,7 +163,7 @@ function renderCalendar() {
   document.querySelector('#calendar-prev').disabled = calendarYear < todayYear || (calendarYear === todayYear && calendarMonth + 1 <= todayMonth);
 }
 
-async function loadAvailability() {
+async function loadAvailability(options = {}) {
   const queryMonth = calendarInitialized ? monthKey() : monthKey(new Date().getFullYear(), new Date().getMonth());
   try {
     const response = await fetch(`/api/availability?month=${queryMonth}`, { cache: 'no-store' });
@@ -175,18 +175,20 @@ async function loadAvailability() {
       calendarYear = year;
       calendarMonth = month - 1;
       calendarInitialized = true;
-      if (queryMonth !== monthKey()) { await loadAvailability(); return; }
+      if (queryMonth !== monthKey()) return loadAvailability(options);
     }
     if (queryMonth !== monthKey()) return;
     calendarToday = result.today;
     reservedDates = new Set(result.reservedDates);
     renderCalendar();
+    return true;
   } catch (error) {
     const status = document.querySelector('#booking-status');
-    if (status) {
+    if (status && !options.quiet) {
       status.textContent = currentLanguage() === 'en' ? 'Availability could not be loaded. Refresh the page and try again.' : 'தேதிகளை ஏற்ற முடியவில்லை. பக்கத்தைப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.';
       status.className = 'booking-status error';
     }
+    return false;
   }
 }
 
@@ -214,6 +216,7 @@ const translatedBookingErrors = {
 
 document.querySelector('#booking-form').addEventListener('submit', async (event) => {
   event.preventDefault();
+  const form = event.currentTarget;
   const status = document.querySelector('#booking-status');
   const date = document.querySelector('#booking-date').value;
   if (!date) {
@@ -226,7 +229,7 @@ document.querySelector('#booking-form').addEventListener('submit', async (event)
   status.textContent = currentLanguage() === 'en' ? 'Reserving your date…' : 'உங்கள் தேதியை ஒதுக்குகிறோம்…';
   status.className = 'booking-status';
   try {
-    const body = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const body = Object.fromEntries(new FormData(form).entries());
     const response = await fetch('/api/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -243,13 +246,26 @@ document.querySelector('#booking-form').addEventListener('submit', async (event)
       ? 'Your date is reserved. The admin will review your request.'
       : 'உங்கள் தேதி ஒதுக்கப்பட்டது. நிர்வாகி உங்கள் கோரிக்கையைப் பரிசீலிப்பார்.';
     status.className = 'booking-status success';
-    event.currentTarget.reset();
+    form.reset();
     document.querySelector('#booking-date').value = '';
     updateSelectedBookingDate();
     await loadAvailability();
   } catch {
-    status.textContent = currentLanguage() === 'en' ? 'Could not send your request. Please try again.' : 'கோரிக்கையை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
-    status.className = 'booking-status error';
+    const availabilityRefreshed = await loadAvailability({ quiet: true });
+    if (availabilityRefreshed && reservedDates.has(date)) {
+      status.textContent = currentLanguage() === 'en'
+        ? 'Your request was received and the date is reserved. The admin will review it.'
+        : 'உங்கள் கோரிக்கை பெறப்பட்டது; தேதி ஒதுக்கப்பட்டுள்ளது. நிர்வாகி இதைப் பரிசீலிப்பார்.';
+      status.className = 'booking-status success';
+      form.reset();
+      document.querySelector('#booking-date').value = '';
+      updateSelectedBookingDate();
+    } else {
+      status.textContent = currentLanguage() === 'en'
+        ? 'We could not confirm the response. Check the date availability before submitting again.'
+        : 'பதிலை உறுதிப்படுத்த முடியவில்லை. மீண்டும் அனுப்புவதற்கு முன் தேதி கிடைப்பதைச் சரிபார்க்கவும்.';
+      status.className = 'booking-status error';
+    }
   } finally {
     submit.disabled = false;
   }

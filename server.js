@@ -129,6 +129,12 @@ function cleanText(value, limit) {
   return typeof value === 'string' ? value.trim().slice(0, limit) : '';
 }
 
+function normalizeEventType(value) {
+  const normalized = cleanText(value, 40).toLowerCase().replace(/[\s-]+/g, '_');
+  if (['goat_feast', 'கிடா_விருந்து'].includes(normalized)) return 'goat_feast';
+  return normalized;
+}
+
 function validPhone(value) {
   if (typeof value !== 'string' || !/^\+?[0-9().\-\s]{7,24}$/.test(value.trim())) return false;
   const digits = value.replace(/\D/g, '');
@@ -142,7 +148,7 @@ function activeBookingFor(date, exceptId = '') {
 function makeBooking(body) {
   const name = cleanText(body.name, 120);
   const phone = cleanText(body.phone, 24);
-  const eventType = cleanText(body.eventType, 40);
+  const eventType = normalizeEventType(body.eventType ?? body.event_type);
   const description = cleanText(body.description, 2000);
   if (!name) return { error: 'Enter your name.' };
   if (!validPhone(phone)) return { error: 'Enter a valid phone number.' };
