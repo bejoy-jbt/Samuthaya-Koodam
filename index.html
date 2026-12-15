@@ -32,6 +32,14 @@
     @media(max-width:480px){.shell{width:calc(100% - 30px)}.header-inner{width:calc(100% - 28px)}.brand-sub{letter-spacing:.14em;font-size:8px}.hero{min-height:590px}.hero-content{left:20px;right:20px}.hero h1{font-size:clamp(44px,12vw,60px)}.hero p{font-size:13px}.hero .button{padding:12px 15px;font-size:10px}.section-title{font-size:36px}.intro-image{height:300px}.intro-image-wrap{padding-right:18px;padding-bottom:18px}.intro-image-wrap:before{left:18px;top:18px}.spaces-heading .section-title{font-size:35px}.space-card{min-height:330px}.space-card.small{min-height:220px}.gallery-top{align-items:center}.gallery-top .section-title{font-size:31px}.gallery-top .eyebrow{font-size:9px;letter-spacing:.13em}.gallery-controls{gap:5px}.gallery-controls .circle-btn{width:34px;height:34px}.filter-button{padding:9px 13px;font-size:10px}.gallery-card{flex-basis:92%;height:310px}.gallery-track{gap:12px}.gallery-card:nth-child(even){margin-top:0}.gallery-footer{margin-top:17px}.gallery-progress{width:125px}.lightbox{padding:12px}.lightbox .circle-btn{width:36px;height:36px}.lightbox-hint{display:none}}
     @media(max-width:360px){.brand-name{font-size:14px}.lang-toggle button{padding:5px 7px}.hero h1{font-size:42px}.gallery-top .section-title{font-size:28px}.gallery-controls .circle-btn{width:31px;height:31px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+    /* Calendar availability: soft green is open; soft red is already booked. */
+    .calendar-day:not(.reserved):not(.empty):not(:disabled){background:#e8f0e6;color:#34533a}
+    .calendar-day:not(.reserved):not(.empty):not(:disabled):hover,.calendar-day:not(.reserved):not(.empty):not(:disabled).selected{background:var(--green);color:#fff}
+    .calendar-day.reserved{position:relative;background:#f2c9c5;color:#8f332e;text-decoration:none;cursor:not-allowed}
+    .calendar-day.reserved:hover::after{content:attr(data-tooltip);position:absolute;z-index:5;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:min(230px,70vw);padding:6px 10px;border-radius:3px;background:#2a241d;color:#fff;font:500 11px/1.45 var(--sans);white-space:normal;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.15);pointer-events:none}
+    .calendar-day:disabled{ text-decoration:none }
+    .legend-dot.available{background:#b9d0b8}
+    .legend-dot.reserved{background:#d87972}
   </style>
 </head>
 <body class="ta">

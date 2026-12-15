@@ -143,6 +143,11 @@ function renderCalendar() {
     button.textContent = String(day);
     button.disabled = isReserved || isPast;
     button.setAttribute('role', 'gridcell');
+    if (isReserved) {
+      const bookedTooltip = lang === 'en' ? 'This date is already booked.' : 'இந்த தேதி ஏற்கனவே முன்பதிவு செய்யப்பட்டுள்ளது.';
+      button.title = bookedTooltip;
+      button.dataset.tooltip = bookedTooltip;
+    }
     button.setAttribute('aria-label', `${displayDate(date)}${isReserved ? (lang === 'en' ? ', reserved' : ', ஒதுக்கப்பட்டுள்ளது') : ''}`);
     button.setAttribute('aria-pressed', String(document.querySelector('#booking-date').value === date));
     button.addEventListener('click', () => {
