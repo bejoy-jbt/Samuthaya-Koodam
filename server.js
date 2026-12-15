@@ -259,7 +259,7 @@ async function handleApi(req, res, pathname, url) {
       return true;
     }
     const match = pathname.match(/^\/api\/admin\/bookings\/([0-9a-f-]+)$/i);
-    if (match && req.method === 'PATCH') {
+    if ((match || pathname === '/api/admin/bookings') && req.method === 'PATCH') {
       let body;
       try { body = await readJson(req); }
       catch (error) { json(res, error.status || 400, { error: error.message }); return true; }
@@ -268,7 +268,8 @@ async function handleApi(req, res, pathname, url) {
         return true;
       }
       const bookings = readBookings();
-      const booking = bookings.find((item) => item.id === match[1]);
+      const bookingId = match?.[1] || body.id;
+      const booking = bookings.find((item) => item.id === bookingId);
       if (!booking) { json(res, 404, { error: 'Booking not found.' }); return true; }
       if (booking.status === 'cancelled') { json(res, 409, { error: 'This booking has already been cancelled.' }); return true; }
       if (body.status === 'confirmed' && activeBookingFor(booking.date, booking.id)) {

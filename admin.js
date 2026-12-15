@@ -166,7 +166,7 @@ async function updateBooking(id, status) {
   if (status === 'cancelled' && !window.confirm('Cancel this booking and make the date available again?')) return;
   adminMessage.textContent = status === 'cancelled' ? 'Releasing the date…' : 'Confirming booking…';
   try {
-    await api(`/api/admin/bookings/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+    await api('/api/admin/bookings', { method: 'PATCH', body: JSON.stringify({ id, status }) });
     await loadBookings();
     adminMessage.textContent = status === 'cancelled' ? 'Booking cancelled. The date is available again.' : 'Booking confirmed. The date remains blocked.';
     adminMessage.className = 'message success';

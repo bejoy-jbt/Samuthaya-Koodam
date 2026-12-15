@@ -69,7 +69,7 @@ The local JSON bookings are not uploaded automatically. If you already have real
 
 ## Deployment notes
 
-- `api/[...path].js` implements the existing public booking, availability, gallery, and admin endpoints for Vercel Functions.
+- Files under `api/` expose the public booking, availability, gallery, and admin endpoints as individual Vercel Functions. Shared API logic lives in `lib/vercel-api-handler.js`.
 - `vercel.json` includes the gallery photos in the function package and maps `/admin` to the admin page.
 - The Supabase secret key is used only by the server function. Row Level Security stays enabled, with no public policies.
 - Admin sessions are signed, expiring, and stateless so they work across Vercel function instances.
