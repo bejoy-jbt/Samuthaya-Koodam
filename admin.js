@@ -6,7 +6,7 @@ const cards = document.querySelector('#booking-cards');
 const detailDialog = document.querySelector('#detail-dialog');
 const eventNames = {
   wedding: 'Wedding', reception: 'Reception', family: 'Family celebration',
-  cultural: 'Cultural event', corporate: 'Corporate event', other: 'Other'
+  cultural: 'Cultural event', corporate: 'Corporate event', goat_feast: 'Goat feast', other: 'Other'
 };
 let allBookings = [];
 let currentPage = 1;

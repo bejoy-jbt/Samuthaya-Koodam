@@ -146,7 +146,7 @@ function makeBooking(body) {
   const description = cleanText(body.description, 2000);
   if (!name) return { error: 'Enter your name.' };
   if (!validPhone(phone)) return { error: 'Enter a valid phone number.' };
-  if (!['wedding', 'reception', 'family', 'cultural', 'corporate', 'other'].includes(eventType)) return { error: 'Choose an event type.' };
+  if (!['wedding', 'reception', 'family', 'cultural', 'corporate', 'goat_feast', 'other'].includes(eventType)) return { error: 'Choose an event type.' };
   if (!description) return { error: 'Add a short description of your event.' };
   if (!isValidBookingDate(body.date)) return { error: 'Choose a valid date today or later.' };
 
